@@ -12,9 +12,9 @@ import java.util.Optional;
 
 import database.DatabaseConnection;
 import database.DatabaseException;
-import enums.RoomStatus;
-import enums.RoomType;
-import model.Room;
+import enums.StatoCamera;
+import enums.TipologiaCamera;
+import model.Camera;
 
 public final class RoomDao {
 
@@ -27,21 +27,21 @@ public final class RoomDao {
         return INSTANCE;
     }
 
-    public long insert(Room room) {
+    public long insert(Camera camera) {
         String sql = "INSERT INTO rooms (number, floor, type, base_price, max_guests, status, note) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setString(1, room.getNumber());
-            statement.setInt(2, room.getFloor());
-            statement.setString(3, room.getType().name());
-            statement.setString(4, room.getBasePrice().toPlainString());
-            statement.setInt(5, room.getMaxGuests());
-            statement.setString(6, room.getStatus().name());
-            statement.setString(7, room.getNote());
+            statement.setString(1, camera.getNumero());
+            statement.setInt(2, camera.getPiano());
+            statement.setString(3, camera.getTipologia().name());
+            statement.setString(4, camera.getPrezzoBase().toPlainString());
+            statement.setInt(5, camera.getMaxOspiti());
+            statement.setString(6, camera.getStato().name());
+            statement.setString(7, camera.getNota());
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 keys.next();
                 long id = keys.getLong(1);
-                room.setId(id);
+                camera.setId(id);
                 return id;
             }
         } catch (SQLException e) {
@@ -49,7 +49,7 @@ public final class RoomDao {
         }
     }
 
-    public Optional<Room> findById(long id) {
+    public Optional<Camera> findById(long id) {
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM rooms WHERE id = ?")) {
             statement.setLong(1, id);
             try (ResultSet rs = statement.executeQuery()) {
@@ -60,8 +60,8 @@ public final class RoomDao {
         }
     }
 
-    public List<Room> findAll() {
-        List<Room> rooms = new ArrayList<>();
+    public List<Camera> findAll() {
+        List<Camera> rooms = new ArrayList<>();
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM rooms ORDER BY number");
              ResultSet rs = statement.executeQuery()) {
             while (rs.next()) {
@@ -73,17 +73,17 @@ public final class RoomDao {
         }
     }
 
-    public void update(Room room) {
+    public void update(Camera camera) {
         String sql = "UPDATE rooms SET number = ?, floor = ?, type = ?, base_price = ?, max_guests = ?, status = ?, note = ? WHERE id = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
-            statement.setString(1, room.getNumber());
-            statement.setInt(2, room.getFloor());
-            statement.setString(3, room.getType().name());
-            statement.setString(4, room.getBasePrice().toPlainString());
-            statement.setInt(5, room.getMaxGuests());
-            statement.setString(6, room.getStatus().name());
-            statement.setString(7, room.getNote());
-            statement.setLong(8, room.getId());
+            statement.setString(1, camera.getNumero());
+            statement.setInt(2, camera.getPiano());
+            statement.setString(3, camera.getTipologia().name());
+            statement.setString(4, camera.getPrezzoBase().toPlainString());
+            statement.setInt(5, camera.getMaxOspiti());
+            statement.setString(6, camera.getStato().name());
+            statement.setString(7, camera.getNota());
+            statement.setLong(8, camera.getId());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new DatabaseException("Aggiornamento camera fallito", e);
@@ -99,17 +99,17 @@ public final class RoomDao {
         }
     }
 
-    private Room map(ResultSet rs) throws SQLException {
-        Room room = new Room(
+    private Camera map(ResultSet rs) throws SQLException {
+        Camera camera = new Camera(
                 rs.getString("number"),
                 rs.getInt("floor"),
-                RoomType.valueOf(rs.getString("type")),
+                TipologiaCamera.valueOf(rs.getString("type")),
                 new BigDecimal(rs.getString("base_price")),
                 rs.getInt("max_guests"),
-                RoomStatus.valueOf(rs.getString("status")),
+                StatoCamera.valueOf(rs.getString("status")),
                 rs.getString("note"));
-        room.setId(rs.getLong("id"));
-        return room;
+        camera.setId(rs.getLong("id"));
+        return camera;
     }
 
     private Connection connection() {

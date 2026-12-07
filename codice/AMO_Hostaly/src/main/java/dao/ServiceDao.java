@@ -12,8 +12,8 @@ import java.util.Optional;
 
 import database.DatabaseConnection;
 import database.DatabaseException;
-import enums.ServiceCategory;
-import model.Service;
+import enums.CategoriaServizio;
+import model.ServizioExtra;
 
 public final class ServiceDao {
 
@@ -26,14 +26,14 @@ public final class ServiceDao {
         return INSTANCE;
     }
 
-    public long insert(Service service) {
+    public long insert(ServizioExtra service) {
         String sql = "INSERT INTO extra_services (name, category, price, description, active) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setString(1, service.getName());
-            statement.setString(2, service.getCategory().name());
-            statement.setString(3, service.getPrice().toPlainString());
-            statement.setString(4, service.getDescription());
-            statement.setInt(5, service.isActive() ? 1 : 0);
+            statement.setString(1, service.getNome());
+            statement.setString(2, service.getCategoria().name());
+            statement.setString(3, service.getPrezzo().toPlainString());
+            statement.setString(4, service.getDescrizione());
+            statement.setInt(5, service.isAttivo() ? 1 : 0);
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 keys.next();
@@ -46,7 +46,7 @@ public final class ServiceDao {
         }
     }
 
-    public Optional<Service> findById(long id) {
+    public Optional<ServizioExtra> findById(long id) {
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM extra_services WHERE id = ?")) {
             statement.setLong(1, id);
             try (ResultSet rs = statement.executeQuery()) {
@@ -57,8 +57,8 @@ public final class ServiceDao {
         }
     }
 
-    public List<Service> findAll() {
-        List<Service> services = new ArrayList<>();
+    public List<ServizioExtra> findAll() {
+        List<ServizioExtra> services = new ArrayList<>();
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM extra_services ORDER BY id");
              ResultSet rs = statement.executeQuery()) {
             while (rs.next()) {
@@ -70,14 +70,14 @@ public final class ServiceDao {
         }
     }
 
-    public void update(Service service) {
+    public void update(ServizioExtra service) {
         String sql = "UPDATE extra_services SET name = ?, category = ?, price = ?, description = ?, active = ? WHERE id = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
-            statement.setString(1, service.getName());
-            statement.setString(2, service.getCategory().name());
-            statement.setString(3, service.getPrice().toPlainString());
-            statement.setString(4, service.getDescription());
-            statement.setInt(5, service.isActive() ? 1 : 0);
+            statement.setString(1, service.getNome());
+            statement.setString(2, service.getCategoria().name());
+            statement.setString(3, service.getPrezzo().toPlainString());
+            statement.setString(4, service.getDescrizione());
+            statement.setInt(5, service.isAttivo() ? 1 : 0);
             statement.setLong(6, service.getId());
             statement.executeUpdate();
         } catch (SQLException e) {
@@ -94,14 +94,14 @@ public final class ServiceDao {
         }
     }
 
-    private Service map(ResultSet rs) throws SQLException {
-        Service service = new Service(
+    private ServizioExtra map(ResultSet rs) throws SQLException {
+        ServizioExtra service = new ServizioExtra(
                 rs.getString("name"),
-                ServiceCategory.valueOf(rs.getString("category")),
+                CategoriaServizio.valueOf(rs.getString("category")),
                 new BigDecimal(rs.getString("price")),
                 rs.getString("description"));
         service.setId(rs.getLong("id"));
-        service.setActive(rs.getInt("active") == 1);
+        service.setAttivo(rs.getInt("active") == 1);
         return service;
     }
 

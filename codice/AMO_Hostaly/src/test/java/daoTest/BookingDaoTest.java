@@ -17,12 +17,12 @@ import dao.BookingDao;
 import dao.RoomDao;
 import dao.UserDao;
 import databaseTest.TestDatabase;
-import enums.BookingStatus;
-import enums.RoomStatus;
-import enums.RoomType;
-import model.Booking;
+import enums.StatoCamera;
+import enums.StatoPrenotazione;
+import enums.TipologiaCamera;
+import model.Camera;
 import model.Cliente;
-import model.Room;
+import model.Prenotazione;
 
 class BookingDaoTest {
 
@@ -36,7 +36,7 @@ class BookingDaoTest {
         dao = BookingDao.getInstance();
         guestId = UserDao.getInstance().insert(new Cliente("mario", "hash", "Mario Rossi", null));
         roomId = RoomDao.getInstance().insert(
-                new Room("101", 1, RoomType.SINGLE, new BigDecimal("80"), 1, RoomStatus.DISPONIBILE, null));
+                new Camera("101", 1, TipologiaCamera.SINGLE, new BigDecimal("80"), 1, StatoCamera.AVAILABLE, null));
     }
 
     @AfterEach
@@ -46,34 +46,34 @@ class BookingDaoTest {
 
     @Test
     void insertAndFindKeepsDatesAndStatus() {
-        Booking booking = newBooking(LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 12));
+        Prenotazione booking = newBooking(LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 12));
         long id = dao.insert(booking);
 
-        Booking found = dao.findById(id).orElseThrow();
+        Prenotazione found = dao.findById(id).orElseThrow();
         assertEquals(LocalDate.of(2027, 6, 10), found.getCheckIn());
         assertEquals(LocalDate.of(2027, 6, 12), found.getCheckOut());
-        assertEquals(BookingStatus.PENDING, found.getStatus());
-        assertEquals(guestId, found.getGuestId());
-        assertEquals(roomId, found.getRoomId());
-        assertNull(found.getConfirmedAt());
+        assertEquals(StatoPrenotazione.PENDING, found.getStato());
+        assertEquals(guestId, found.getIdCliente());
+        assertEquals(roomId, found.getIdCamera());
+        assertNull(found.getDataConferma());
     }
 
     @Test
     void updateStoresConfirmationAndCancellationData() {
-        Booking booking = newBooking(LocalDate.of(2027, 7, 1), LocalDate.of(2027, 7, 3));
+        Prenotazione booking = newBooking(LocalDate.of(2027, 7, 1), LocalDate.of(2027, 7, 3));
         dao.insert(booking);
 
-        booking.setStatus(BookingStatus.CANCELLED);
-        booking.setCancelledAt(LocalDateTime.of(2027, 6, 20, 9, 30));
-        booking.setCancelledBy("CLIENT");
-        booking.setCancellationPenalty(new BigDecimal("80"));
+        booking.setStato(StatoPrenotazione.CANCELLED);
+        booking.setDataAnnullamento(LocalDateTime.of(2027, 6, 20, 9, 30));
+        booking.setAnnullataDa("CLIENT");
+        booking.setPenale(new BigDecimal("80"));
         dao.update(booking);
 
-        Booking reloaded = dao.findById(booking.getId()).orElseThrow();
-        assertEquals(BookingStatus.CANCELLED, reloaded.getStatus());
-        assertEquals(LocalDateTime.of(2027, 6, 20, 9, 30), reloaded.getCancelledAt());
-        assertEquals("CLIENT", reloaded.getCancelledBy());
-        assertEquals(0, new BigDecimal("80").compareTo(reloaded.getCancellationPenalty()));
+        Prenotazione reloaded = dao.findById(booking.getId()).orElseThrow();
+        assertEquals(StatoPrenotazione.CANCELLED, reloaded.getStato());
+        assertEquals(LocalDateTime.of(2027, 6, 20, 9, 30), reloaded.getDataAnnullamento());
+        assertEquals("CLIENT", reloaded.getAnnullataDa());
+        assertEquals(0, new BigDecimal("80").compareTo(reloaded.getPenale()));
     }
 
     @Test
@@ -81,8 +81,8 @@ class BookingDaoTest {
         dao.insert(newBooking(LocalDate.of(2027, 8, 1), LocalDate.of(2027, 8, 2)));
         dao.insert(newBooking(LocalDate.of(2027, 8, 5), LocalDate.of(2027, 8, 6)));
         long otherGuest = UserDao.getInstance().insert(new Cliente("luca", "hash", "Luca", null));
-        dao.insert(new Booking(otherGuest, "Luca", roomId, LocalDate.of(2027, 9, 1), LocalDate.of(2027, 9, 2),
-                BookingStatus.PENDING, LocalDateTime.of(2026, 11, 23, 10, 0), null));
+        dao.insert(new Prenotazione(otherGuest, "Luca", roomId, LocalDate.of(2027, 9, 1), LocalDate.of(2027, 9, 2),
+                StatoPrenotazione.PENDING, LocalDateTime.of(2026, 11, 23, 10, 0), null));
 
         assertEquals(2, dao.findByGuestId(guestId).size());
         assertEquals(3, dao.findAll().size());
@@ -90,15 +90,15 @@ class BookingDaoTest {
 
     @Test
     void deleteRemovesBooking() {
-        Booking booking = newBooking(LocalDate.of(2027, 10, 1), LocalDate.of(2027, 10, 2));
+        Prenotazione booking = newBooking(LocalDate.of(2027, 10, 1), LocalDate.of(2027, 10, 2));
         long id = dao.insert(booking);
 
         assertTrue(dao.delete(id));
         assertFalse(dao.findById(id).isPresent());
     }
 
-    private Booking newBooking(LocalDate checkIn, LocalDate checkOut) {
-        return new Booking(guestId, "Mario Rossi", roomId, checkIn, checkOut,
-                BookingStatus.PENDING, LocalDateTime.of(2026, 11, 23, 10, 0), null);
+    private Prenotazione newBooking(LocalDate checkIn, LocalDate checkOut) {
+        return new Prenotazione(guestId, "Mario Rossi", roomId, checkIn, checkOut,
+                StatoPrenotazione.PENDING, LocalDateTime.of(2026, 11, 23, 10, 0), null);
     }
 }

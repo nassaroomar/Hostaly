@@ -1,6 +1,5 @@
 package dao;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -13,7 +12,7 @@ import java.util.Optional;
 
 import database.DatabaseConnection;
 import database.DatabaseException;
-import model.Season;
+import model.Stagione;
 
 public final class SeasonDao {
 
@@ -26,13 +25,13 @@ public final class SeasonDao {
         return INSTANCE;
     }
 
-    public long insert(Season season) {
+    public long insert(Stagione season) {
         String sql = "INSERT INTO seasons (name, start_date, end_date, factor) VALUES (?, ?, ?, ?)";
         try (PreparedStatement statement = connection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setString(1, season.getName());
-            statement.setString(2, season.getStartDate().toString());
-            statement.setString(3, season.getEndDate().toString());
-            statement.setString(4, season.getFactor().toPlainString());
+            statement.setString(1, season.getNome());
+            statement.setString(2, season.getDataInizio().toString());
+            statement.setString(3, season.getDataFine().toString());
+            statement.setString(4, String.valueOf(season.getMoltiplicatore()));
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 keys.next();
@@ -45,7 +44,7 @@ public final class SeasonDao {
         }
     }
 
-    public Optional<Season> findById(long id) {
+    public Optional<Stagione> findById(long id) {
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM seasons WHERE id = ?")) {
             statement.setLong(1, id);
             try (ResultSet rs = statement.executeQuery()) {
@@ -56,8 +55,8 @@ public final class SeasonDao {
         }
     }
 
-    public List<Season> findAll() {
-        List<Season> seasons = new ArrayList<>();
+    public List<Stagione> findAll() {
+        List<Stagione> seasons = new ArrayList<>();
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM seasons ORDER BY start_date");
              ResultSet rs = statement.executeQuery()) {
             while (rs.next()) {
@@ -69,13 +68,13 @@ public final class SeasonDao {
         }
     }
 
-    public void update(Season season) {
+    public void update(Stagione season) {
         String sql = "UPDATE seasons SET name = ?, start_date = ?, end_date = ?, factor = ? WHERE id = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
-            statement.setString(1, season.getName());
-            statement.setString(2, season.getStartDate().toString());
-            statement.setString(3, season.getEndDate().toString());
-            statement.setString(4, season.getFactor().toPlainString());
+            statement.setString(1, season.getNome());
+            statement.setString(2, season.getDataInizio().toString());
+            statement.setString(3, season.getDataFine().toString());
+            statement.setString(4, String.valueOf(season.getMoltiplicatore()));
             statement.setLong(5, season.getId());
             statement.executeUpdate();
         } catch (SQLException e) {
@@ -92,12 +91,12 @@ public final class SeasonDao {
         }
     }
 
-    private Season map(ResultSet rs) throws SQLException {
-        Season season = new Season(
+    private Stagione map(ResultSet rs) throws SQLException {
+        Stagione season = new Stagione(
                 rs.getString("name"),
                 LocalDate.parse(rs.getString("start_date")),
                 LocalDate.parse(rs.getString("end_date")),
-                new BigDecimal(rs.getString("factor")));
+                Double.parseDouble(rs.getString("factor")));
         season.setId(rs.getLong("id"));
         return season;
     }

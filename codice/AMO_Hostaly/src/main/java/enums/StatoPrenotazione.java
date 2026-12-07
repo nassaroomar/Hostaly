@@ -1,6 +1,9 @@
 package enums;
 
-public enum BookingStatus {
+/**
+ * Booking states defined in the class diagram.
+ */
+public enum StatoPrenotazione {
     PENDING,
     CONFIRMED,
     CHECKED_IN,

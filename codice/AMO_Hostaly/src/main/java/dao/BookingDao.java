@@ -14,8 +14,8 @@ import java.util.Optional;
 
 import database.DatabaseConnection;
 import database.DatabaseException;
-import enums.BookingStatus;
-import model.Booking;
+import enums.StatoPrenotazione;
+import model.Prenotazione;
 
 public final class BookingDao {
 
@@ -28,23 +28,23 @@ public final class BookingDao {
         return INSTANCE;
     }
 
-    public long insert(Booking booking) {
+    public long insert(Prenotazione booking) {
         String sql = "INSERT INTO bookings (guest_id, guest_name, room_id, check_in, check_out, status, created_at, "
                 + "confirmed_at, cancelled_at, cancelled_by, cancellation_penalty, note) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setLong(1, booking.getGuestId());
-            statement.setString(2, booking.getGuestName());
-            statement.setLong(3, booking.getRoomId());
+            statement.setLong(1, booking.getIdCliente());
+            statement.setString(2, booking.getNomeCliente());
+            statement.setLong(3, booking.getIdCamera());
             statement.setString(4, booking.getCheckIn().toString());
             statement.setString(5, booking.getCheckOut().toString());
-            statement.setString(6, booking.getStatus().name());
-            statement.setString(7, booking.getCreatedAt().toString());
-            statement.setString(8, toText(booking.getConfirmedAt()));
-            statement.setString(9, toText(booking.getCancelledAt()));
-            statement.setString(10, booking.getCancelledBy());
-            statement.setString(11, booking.getCancellationPenalty().toPlainString());
-            statement.setString(12, booking.getNote());
+            statement.setString(6, booking.getStato().name());
+            statement.setString(7, booking.getDataCreazione().toString());
+            statement.setString(8, toText(booking.getDataConferma()));
+            statement.setString(9, toText(booking.getDataAnnullamento()));
+            statement.setString(10, booking.getAnnullataDa());
+            statement.setString(11, booking.getPenale().toPlainString());
+            statement.setString(12, booking.getNota());
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 keys.next();
@@ -57,7 +57,7 @@ public final class BookingDao {
         }
     }
 
-    public Optional<Booking> findById(long id) {
+    public Optional<Prenotazione> findById(long id) {
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM bookings WHERE id = ?")) {
             statement.setLong(1, id);
             try (ResultSet rs = statement.executeQuery()) {
@@ -68,26 +68,26 @@ public final class BookingDao {
         }
     }
 
-    public List<Booking> findAll() {
+    public List<Prenotazione> findAll() {
         return query("SELECT * FROM bookings ORDER BY id", null);
     }
 
-    public List<Booking> findByGuestId(long guestId) {
+    public List<Prenotazione> findByGuestId(long guestId) {
         return query("SELECT * FROM bookings WHERE guest_id = ? ORDER BY id", guestId);
     }
 
-    public void update(Booking booking) {
+    public void update(Prenotazione booking) {
         String sql = "UPDATE bookings SET check_in = ?, check_out = ?, status = ?, confirmed_at = ?, cancelled_at = ?, "
                 + "cancelled_by = ?, cancellation_penalty = ?, note = ? WHERE id = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
             statement.setString(1, booking.getCheckIn().toString());
             statement.setString(2, booking.getCheckOut().toString());
-            statement.setString(3, booking.getStatus().name());
-            statement.setString(4, toText(booking.getConfirmedAt()));
-            statement.setString(5, toText(booking.getCancelledAt()));
-            statement.setString(6, booking.getCancelledBy());
-            statement.setString(7, booking.getCancellationPenalty().toPlainString());
-            statement.setString(8, booking.getNote());
+            statement.setString(3, booking.getStato().name());
+            statement.setString(4, toText(booking.getDataConferma()));
+            statement.setString(5, toText(booking.getDataAnnullamento()));
+            statement.setString(6, booking.getAnnullataDa());
+            statement.setString(7, booking.getPenale().toPlainString());
+            statement.setString(8, booking.getNota());
             statement.setLong(9, booking.getId());
             statement.executeUpdate();
         } catch (SQLException e) {
@@ -104,8 +104,8 @@ public final class BookingDao {
         }
     }
 
-    private List<Booking> query(String sql, Long parameter) {
-        List<Booking> bookings = new ArrayList<>();
+    private List<Prenotazione> query(String sql, Long parameter) {
+        List<Prenotazione> bookings = new ArrayList<>();
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
             if (parameter != null) {
                 statement.setLong(1, parameter);
@@ -121,21 +121,21 @@ public final class BookingDao {
         }
     }
 
-    private Booking map(ResultSet rs) throws SQLException {
-        Booking booking = new Booking(
+    private Prenotazione map(ResultSet rs) throws SQLException {
+        Prenotazione booking = new Prenotazione(
                 rs.getLong("guest_id"),
                 rs.getString("guest_name"),
                 rs.getLong("room_id"),
                 LocalDate.parse(rs.getString("check_in")),
                 LocalDate.parse(rs.getString("check_out")),
-                BookingStatus.valueOf(rs.getString("status")),
+                StatoPrenotazione.valueOf(rs.getString("status")),
                 LocalDateTime.parse(rs.getString("created_at")),
                 rs.getString("note"));
         booking.setId(rs.getLong("id"));
-        booking.setConfirmedAt(fromText(rs.getString("confirmed_at")));
-        booking.setCancelledAt(fromText(rs.getString("cancelled_at")));
-        booking.setCancelledBy(rs.getString("cancelled_by"));
-        booking.setCancellationPenalty(new BigDecimal(rs.getString("cancellation_penalty")));
+        booking.setDataConferma(fromText(rs.getString("confirmed_at")));
+        booking.setDataAnnullamento(fromText(rs.getString("cancelled_at")));
+        booking.setAnnullataDa(rs.getString("cancelled_by"));
+        booking.setPenale(new BigDecimal(rs.getString("cancellation_penalty")));
         return booking;
     }
 

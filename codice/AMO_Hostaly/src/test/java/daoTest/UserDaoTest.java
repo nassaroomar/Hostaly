@@ -14,11 +14,11 @@ import org.junit.jupiter.api.Test;
 import dao.UserDao;
 import database.DatabaseException;
 import databaseTest.TestDatabase;
-import enums.Role;
+import enums.Ruolo;
 import model.Admin;
 import model.Cliente;
 import model.Gestore;
-import model.Utente;
+import model.Utenti;
 
 class UserDaoTest {
 
@@ -37,12 +37,12 @@ class UserDaoTest {
 
     @Test
     void insertAssignsIdAndPersistsRole() {
-        Utente client = new Cliente("mario", "hash", "Mario Rossi", "mario@hostaly.it");
+        Utenti client = new Cliente("mario", "hash", "Mario Rossi", "mario@hostaly.it");
         long id = dao.insert(client);
 
-        Utente found = dao.findById(id).orElseThrow();
+        Utenti found = dao.findById(id).orElseThrow();
         assertEquals("mario", found.getUsername());
-        assertEquals(Role.CLIENT, found.getRole());
+        assertEquals(Ruolo.CLIENTE, found.getRole());
         assertTrue(found instanceof Cliente);
     }
 
@@ -70,13 +70,13 @@ class UserDaoTest {
     void findAllReturnsEveryUser() {
         dao.insert(new Cliente("a", "h", "A", null));
         dao.insert(new Cliente("b", "h", "B", null));
-        List<Utente> all = dao.findAll();
+        List<Utenti> all = dao.findAll();
         assertEquals(2, all.size());
     }
 
     @Test
     void updateChangesMutableFields() {
-        Utente user = new Cliente("luca", "hash", "Luca", "old@hostaly.it");
+        Utenti user = new Cliente("luca", "hash", "Luca", "old@hostaly.it");
         dao.insert(user);
 
         user.setFullName("Luca Bianchi");
@@ -84,7 +84,7 @@ class UserDaoTest {
         user.setActive(false);
         dao.update(user);
 
-        Utente reloaded = dao.findById(user.getId()).orElseThrow();
+        Utenti reloaded = dao.findById(user.getId()).orElseThrow();
         assertEquals("Luca Bianchi", reloaded.getFullName());
         assertEquals("new@hostaly.it", reloaded.getEmail());
         assertFalse(reloaded.isActive());
@@ -92,7 +92,7 @@ class UserDaoTest {
 
     @Test
     void deleteRemovesUser() {
-        Utente user = new Cliente("temp", "hash", "Temp", null);
+        Utenti user = new Cliente("temp", "hash", "Temp", null);
         long id = dao.insert(user);
 
         assertTrue(dao.delete(id));
