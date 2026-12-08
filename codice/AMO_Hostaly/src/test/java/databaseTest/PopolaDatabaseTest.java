@@ -19,8 +19,8 @@ import dao.ServiceDao;
 import dao.UserDao;
 import database.DatabaseConnection;
 import database.PopolaDatabase;
-import enums.Role;
-import model.Utente;
+import enums.Ruolo;
+import model.Utenti;
 import util.PasswordHasher;
 
 class PopolaDatabaseTest {
@@ -55,13 +55,13 @@ class PopolaDatabaseTest {
     @Test
     void demoAccountsHaveExpectedRolesAndHashedPasswords() {
         PopolaDatabase.populateIfEmpty();
-        Utente admin = UserDao.getInstance().findByUsername("admin").orElseThrow();
-        Utente gestore = UserDao.getInstance().findByUsername("gestore").orElseThrow();
-        Utente mario = UserDao.getInstance().findByUsername("mario").orElseThrow();
+        Utenti admin = UserDao.getInstance().findByUsername("admin").orElseThrow();
+        Utenti gestore = UserDao.getInstance().findByUsername("gestore").orElseThrow();
+        Utenti mario = UserDao.getInstance().findByUsername("mario").orElseThrow();
 
-        assertEquals(Role.ADMIN, admin.getRole());
-        assertEquals(Role.GESTORE, gestore.getRole());
-        assertEquals(Role.CLIENT, mario.getRole());
+        assertEquals(Ruolo.ADMIN, admin.getRole());
+        assertEquals(Ruolo.GESTORE, gestore.getRole());
+        assertEquals(Ruolo.CLIENTE, mario.getRole());
         assertTrue(PasswordHasher.verify("admin123", admin.getPasswordHash()));
         assertFalse(admin.getPasswordHash().contains("admin123"));
     }
@@ -70,7 +70,7 @@ class PopolaDatabaseTest {
     void seededDataRespectsRoomsAndServicesCatalog() {
         PopolaDatabase.populateIfEmpty();
         assertEquals(10, RoomDao.getInstance().findAll().size());
-        assertEquals(7, ServiceDao.getInstance().findAll().stream().filter(s -> s.isActive()).count());
+        assertEquals(7, ServiceDao.getInstance().findAll().stream().filter(s -> s.isAttivo()).count());
     }
 
     @Test

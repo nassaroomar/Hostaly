@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     full_name TEXT NOT NULL,
     email TEXT,
-    role TEXT NOT NULL CHECK (role IN ('CLIENT', 'GESTORE', 'ADMIN')),
+    role TEXT NOT NULL CHECK (role IN ('CLIENTE', 'GESTORE', 'ADMIN')),
     active INTEGER NOT NULL DEFAULT 1
 );
 
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS rooms (
     type TEXT NOT NULL CHECK (type IN ('SINGLE', 'DOUBLE', 'SUITE', 'FAMILY')),
     base_price NUMERIC NOT NULL,
     max_guests INTEGER NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('DISPONIBILE', 'OCCUPATA', 'DA_PULIRE', 'MANUTENZIONE')),
+    status TEXT NOT NULL CHECK (status IN ('AVAILABLE', 'OCCUPIED', 'TO_CLEAN', 'MAINTENANCE')),
     note TEXT
 );
 
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS invoices (
     discount NUMERIC NOT NULL DEFAULT 0,
     penalty NUMERIC NOT NULL DEFAULT 0,
     total_amount NUMERIC NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('EMESSA', 'PAGATA')),
+    status TEXT NOT NULL CHECK (status IN ('ISSUED', 'PAID')),
     paid_at TEXT
 );
 

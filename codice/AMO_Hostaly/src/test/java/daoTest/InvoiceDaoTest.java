@@ -18,14 +18,14 @@ import dao.InvoiceDao;
 import dao.RoomDao;
 import dao.UserDao;
 import databaseTest.TestDatabase;
-import enums.BookingStatus;
-import enums.InvoiceStatus;
-import enums.RoomStatus;
-import enums.RoomType;
-import model.Booking;
+import enums.StatoCamera;
+import enums.StatoFatura;
+import enums.StatoPrenotazione;
+import enums.TipologiaCamera;
+import model.Camera;
 import model.Cliente;
-import model.Invoice;
-import model.Room;
+import model.Fattura;
+import model.Prenotazione;
 
 class InvoiceDaoTest {
 
@@ -39,9 +39,9 @@ class InvoiceDaoTest {
         dao = InvoiceDao.getInstance();
         guestId = UserDao.getInstance().insert(new Cliente("mario", "hash", "Mario Rossi", null));
         long roomId = RoomDao.getInstance().insert(
-                new Room("101", 1, RoomType.SINGLE, new BigDecimal("80"), 1, RoomStatus.DISPONIBILE, null));
-        bookingId = BookingDao.getInstance().insert(new Booking(guestId, "Mario Rossi", roomId,
-                LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 12), BookingStatus.CHECKED_OUT,
+                new Camera("101", 1, TipologiaCamera.SINGLE, new BigDecimal("80"), 1, StatoCamera.AVAILABLE, null));
+        bookingId = BookingDao.getInstance().insert(new Prenotazione(guestId, "Mario Rossi", roomId,
+                LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 12), StatoPrenotazione.CHECKED_OUT,
                 LocalDateTime.of(2026, 11, 23, 10, 0), null));
     }
 
@@ -52,38 +52,38 @@ class InvoiceDaoTest {
 
     @Test
     void insertAndFindKeepsTotalsAndStatus() {
-        Invoice invoice = newInvoice(new BigDecimal("160.00"));
+        Fattura invoice = newInvoice(new BigDecimal("160.00"));
         long id = dao.insert(invoice);
 
-        Invoice found = dao.findById(id).orElseThrow();
-        assertEquals(bookingId, found.getBookingId());
-        assertEquals(0, new BigDecimal("160.00").compareTo(found.getTotalAmount()));
-        assertEquals(InvoiceStatus.EMESSA, found.getStatus());
+        Fattura found = dao.findById(id).orElseThrow();
+        assertEquals(bookingId, found.getIdPrenotazione());
+        assertEquals(0, new BigDecimal("160.00").compareTo(found.getTotale()));
+        assertEquals(StatoFatura.ISSUED, found.getStato());
         assertEquals(LocalDate.of(2027, 6, 10), found.getCheckIn());
-        assertNull(found.getPaidAt());
+        assertNull(found.getDataPagamento());
     }
 
     @Test
     void updateRegistersPayment() {
-        Invoice invoice = newInvoice(new BigDecimal("160.00"));
+        Fattura invoice = newInvoice(new BigDecimal("160.00"));
         dao.insert(invoice);
 
-        invoice.setStatus(InvoiceStatus.PAGATA);
-        invoice.setPaidAt(LocalDateTime.of(2027, 6, 12, 11, 0));
+        invoice.setStato(StatoFatura.PAID);
+        invoice.setDataPagamento(LocalDateTime.of(2027, 6, 12, 11, 0));
         dao.update(invoice);
 
-        Invoice reloaded = dao.findById(invoice.getId()).orElseThrow();
-        assertEquals(InvoiceStatus.PAGATA, reloaded.getStatus());
-        assertEquals(LocalDateTime.of(2027, 6, 12, 11, 0), reloaded.getPaidAt());
+        Fattura reloaded = dao.findById(invoice.getId()).orElseThrow();
+        assertEquals(StatoFatura.PAID, reloaded.getStato());
+        assertEquals(LocalDateTime.of(2027, 6, 12, 11, 0), reloaded.getDataPagamento());
     }
 
     @Test
     void findByGuestIdReturnsOnlyThatGuestInvoices() {
         dao.insert(newInvoice(new BigDecimal("100.00")));
         long otherGuest = UserDao.getInstance().insert(new Cliente("luca", "hash", "Luca", null));
-        dao.insert(new Invoice(bookingId, otherGuest, "Luca", "101", LocalDate.of(2027, 6, 10),
+        dao.insert(new Fattura(bookingId, otherGuest, "Luca", "101", LocalDate.of(2027, 6, 10),
                 LocalDate.of(2027, 6, 12), LocalDateTime.of(2027, 6, 12, 10, 0), BigDecimal.ZERO,
-                BigDecimal.ZERO, new BigDecimal("50.00"), InvoiceStatus.EMESSA));
+                BigDecimal.ZERO, new BigDecimal("50.00"), StatoFatura.ISSUED));
 
         assertEquals(1, dao.findByGuestId(guestId).size());
         assertEquals(2, dao.findAll().size());
@@ -91,16 +91,16 @@ class InvoiceDaoTest {
 
     @Test
     void deleteRemovesInvoice() {
-        Invoice invoice = newInvoice(new BigDecimal("90.00"));
+        Fattura invoice = newInvoice(new BigDecimal("90.00"));
         long id = dao.insert(invoice);
 
         assertTrue(dao.delete(id));
         assertFalse(dao.findById(id).isPresent());
     }
 
-    private Invoice newInvoice(BigDecimal total) {
-        return new Invoice(bookingId, guestId, "Mario Rossi", "101", LocalDate.of(2027, 6, 10),
+    private Fattura newInvoice(BigDecimal total) {
+        return new Fattura(bookingId, guestId, "Mario Rossi", "101", LocalDate.of(2027, 6, 10),
                 LocalDate.of(2027, 6, 12), LocalDateTime.of(2027, 6, 12, 10, 0), BigDecimal.ZERO,
-                BigDecimal.ZERO, total, InvoiceStatus.EMESSA);
+                BigDecimal.ZERO, total, StatoFatura.ISSUED);
     }
 }

@@ -1,14 +1,14 @@
 INSERT INTO rooms (number, floor, type, base_price, max_guests, status, note) VALUES
-    ('101', 1, 'SINGLE', 80.00, 1, 'DISPONIBILE', NULL),
-    ('102', 1, 'DOUBLE', 110.00, 2, 'DISPONIBILE', NULL),
-    ('103', 1, 'DOUBLE', 110.00, 2, 'DISPONIBILE', NULL),
-    ('104', 1, 'FAMILY', 150.00, 4, 'DISPONIBILE', NULL),
-    ('105', 1, 'SINGLE', 80.00, 1, 'DISPONIBILE', NULL),
-    ('201', 2, 'DOUBLE', 120.00, 2, 'DISPONIBILE', NULL),
-    ('202', 2, 'DOUBLE', 120.00, 2, 'DISPONIBILE', NULL),
-    ('203', 2, 'FAMILY', 160.00, 4, 'DISPONIBILE', NULL),
-    ('204', 2, 'SUITE', 220.00, 2, 'DISPONIBILE', 'Vista panoramica'),
-    ('205', 2, 'SUITE', 240.00, 3, 'DISPONIBILE', 'Vista panoramica');
+    ('101', 1, 'SINGLE', 80.00, 1, 'AVAILABLE', NULL),
+    ('102', 1, 'DOUBLE', 110.00, 2, 'AVAILABLE', NULL),
+    ('103', 1, 'DOUBLE', 110.00, 2, 'AVAILABLE', NULL),
+    ('104', 1, 'FAMILY', 150.00, 4, 'AVAILABLE', NULL),
+    ('105', 1, 'SINGLE', 80.00, 1, 'AVAILABLE', NULL),
+    ('201', 2, 'DOUBLE', 120.00, 2, 'AVAILABLE', NULL),
+    ('202', 2, 'DOUBLE', 120.00, 2, 'AVAILABLE', NULL),
+    ('203', 2, 'FAMILY', 160.00, 4, 'AVAILABLE', NULL),
+    ('204', 2, 'SUITE', 220.00, 2, 'AVAILABLE', 'Vista panoramica'),
+    ('205', 2, 'SUITE', 240.00, 3, 'AVAILABLE', 'Vista panoramica');
 
 INSERT INTO seasons (name, start_date, end_date, factor) VALUES
     ('Bassa stagione invernale', '2027-01-07', '2027-03-31', 0.85),

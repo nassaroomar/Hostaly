@@ -14,9 +14,9 @@ import org.junit.jupiter.api.Test;
 import dao.RoomDao;
 import database.DatabaseException;
 import databaseTest.TestDatabase;
-import enums.RoomStatus;
-import enums.RoomType;
-import model.Room;
+import enums.StatoCamera;
+import enums.TipologiaCamera;
+import model.Camera;
 
 class RoomDaoTest {
 
@@ -35,51 +35,51 @@ class RoomDaoTest {
 
     @Test
     void insertAndFindKeepsAllFields() {
-        Room room = new Room("301", 3, RoomType.SUITE, new BigDecimal("250.50"), 2, RoomStatus.DISPONIBILE, "Vista mare");
+        Camera room = new Camera("301", 3, TipologiaCamera.SUITE, new BigDecimal("250.50"), 2, StatoCamera.AVAILABLE, "Vista mare");
         long id = dao.insert(room);
 
-        Room found = dao.findById(id).orElseThrow();
-        assertEquals("301", found.getNumber());
-        assertEquals(3, found.getFloor());
-        assertEquals(RoomType.SUITE, found.getType());
-        assertEquals(0, new BigDecimal("250.50").compareTo(found.getBasePrice()));
-        assertEquals(2, found.getMaxGuests());
-        assertEquals(RoomStatus.DISPONIBILE, found.getStatus());
-        assertEquals("Vista mare", found.getNote());
+        Camera found = dao.findById(id).orElseThrow();
+        assertEquals("301", found.getNumero());
+        assertEquals(3, found.getPiano());
+        assertEquals(TipologiaCamera.SUITE, found.getTipologia());
+        assertEquals(0, new BigDecimal("250.50").compareTo(found.getPrezzoBase()));
+        assertEquals(2, found.getMaxOspiti());
+        assertEquals(StatoCamera.AVAILABLE, found.getStato());
+        assertEquals("Vista mare", found.getNota());
     }
 
     @Test
     void roomNumberMustBeUnique() {
-        dao.insert(new Room("101", 1, RoomType.SINGLE, new BigDecimal("80"), 1, RoomStatus.DISPONIBILE, null));
+        dao.insert(new Camera("101", 1, TipologiaCamera.SINGLE, new BigDecimal("80"), 1, StatoCamera.AVAILABLE, null));
         assertThrows(DatabaseException.class, () ->
-                dao.insert(new Room("101", 1, RoomType.DOUBLE, new BigDecimal("100"), 2, RoomStatus.DISPONIBILE, null)));
+                dao.insert(new Camera("101", 1, TipologiaCamera.DOUBLE, new BigDecimal("100"), 2, StatoCamera.AVAILABLE, null)));
     }
 
     @Test
     void findAllReturnsRoomsOrderedByNumber() {
-        dao.insert(new Room("202", 2, RoomType.DOUBLE, new BigDecimal("120"), 2, RoomStatus.DISPONIBILE, null));
-        dao.insert(new Room("101", 1, RoomType.SINGLE, new BigDecimal("80"), 1, RoomStatus.DISPONIBILE, null));
-        assertEquals("101", dao.findAll().get(0).getNumber());
+        dao.insert(new Camera("202", 2, TipologiaCamera.DOUBLE, new BigDecimal("120"), 2, StatoCamera.AVAILABLE, null));
+        dao.insert(new Camera("101", 1, TipologiaCamera.SINGLE, new BigDecimal("80"), 1, StatoCamera.AVAILABLE, null));
+        assertEquals("101", dao.findAll().get(0).getNumero());
         assertEquals(2, dao.findAll().size());
     }
 
     @Test
     void updateChangesStatusAndPrice() {
-        Room room = new Room("102", 1, RoomType.DOUBLE, new BigDecimal("110"), 2, RoomStatus.DISPONIBILE, null);
+        Camera room = new Camera("102", 1, TipologiaCamera.DOUBLE, new BigDecimal("110"), 2, StatoCamera.AVAILABLE, null);
         dao.insert(room);
 
-        room.setStatus(RoomStatus.DA_PULIRE);
-        room.setBasePrice(new BigDecimal("125.00"));
+        room.setStato(StatoCamera.TO_CLEAN);
+        room.setPrezzoBase(new BigDecimal("125.00"));
         dao.update(room);
 
-        Room reloaded = dao.findById(room.getId()).orElseThrow();
-        assertEquals(RoomStatus.DA_PULIRE, reloaded.getStatus());
-        assertEquals(0, new BigDecimal("125.00").compareTo(reloaded.getBasePrice()));
+        Camera reloaded = dao.findById(room.getId()).orElseThrow();
+        assertEquals(StatoCamera.TO_CLEAN, reloaded.getStato());
+        assertEquals(0, new BigDecimal("125.00").compareTo(reloaded.getPrezzoBase()));
     }
 
     @Test
     void deleteRemovesRoom() {
-        Room room = new Room("103", 1, RoomType.DOUBLE, new BigDecimal("110"), 2, RoomStatus.DISPONIBILE, null);
+        Camera room = new Camera("103", 1, TipologiaCamera.DOUBLE, new BigDecimal("110"), 2, StatoCamera.AVAILABLE, null);
         long id = dao.insert(room);
 
         assertTrue(dao.delete(id));

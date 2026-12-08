@@ -11,11 +11,11 @@ import java.util.Optional;
 
 import database.DatabaseConnection;
 import database.DatabaseException;
-import enums.Role;
+import enums.Ruolo;
 import model.Admin;
 import model.Cliente;
 import model.Gestore;
-import model.Utente;
+import model.Utenti;
 
 public final class UserDao {
 
@@ -28,7 +28,7 @@ public final class UserDao {
         return INSTANCE;
     }
 
-    public long insert(Utente user) {
+    public long insert(Utenti user) {
         String sql = "INSERT INTO users (username, password_hash, full_name, email, role, active) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, user.getUsername());
@@ -49,11 +49,11 @@ public final class UserDao {
         }
     }
 
-    public Optional<Utente> findById(long id) {
+    public Optional<Utenti> findById(long id) {
         return findOne("SELECT * FROM users WHERE id = ?", id);
     }
 
-    public Optional<Utente> findByUsername(String username) {
+    public Optional<Utenti> findByUsername(String username) {
         String sql = "SELECT * FROM users WHERE username = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
             statement.setString(1, username);
@@ -65,8 +65,8 @@ public final class UserDao {
         }
     }
 
-    public List<Utente> findAll() {
-        List<Utente> users = new ArrayList<>();
+    public List<Utenti> findAll() {
+        List<Utenti> users = new ArrayList<>();
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM users ORDER BY id");
              ResultSet rs = statement.executeQuery()) {
             while (rs.next()) {
@@ -78,7 +78,7 @@ public final class UserDao {
         }
     }
 
-    public void update(Utente user) {
+    public void update(Utenti user) {
         String sql = "UPDATE users SET password_hash = ?, full_name = ?, email = ?, active = ? WHERE id = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
             statement.setString(1, user.getPasswordHash());
@@ -111,7 +111,7 @@ public final class UserDao {
         }
     }
 
-    private Optional<Utente> findOne(String sql, long id) {
+    private Optional<Utenti> findOne(String sql, long id) {
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
             statement.setLong(1, id);
             try (ResultSet rs = statement.executeQuery()) {
@@ -122,14 +122,14 @@ public final class UserDao {
         }
     }
 
-    private Utente map(ResultSet rs) throws SQLException {
-        Role role = Role.valueOf(rs.getString("role"));
+    private Utenti map(ResultSet rs) throws SQLException {
+        Ruolo role = Ruolo.valueOf(rs.getString("role"));
         String username = rs.getString("username");
         String passwordHash = rs.getString("password_hash");
         String fullName = rs.getString("full_name");
         String email = rs.getString("email");
-        Utente user = switch (role) {
-            case CLIENT -> new Cliente(username, passwordHash, fullName, email);
+        Utenti user = switch (role) {
+            case CLIENTE -> new Cliente(username, passwordHash, fullName, email);
             case GESTORE -> new Gestore(username, passwordHash, fullName, email);
             case ADMIN -> new Admin(username, passwordHash, fullName, email);
         };

@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 
 import dao.ServiceDao;
 import databaseTest.TestDatabase;
-import enums.ServiceCategory;
-import model.Service;
+import enums.CategoriaServizio;
+import model.ServizioExtra;
 
 class ServiceDaoTest {
 
@@ -32,40 +32,40 @@ class ServiceDaoTest {
 
     @Test
     void insertAndFindKeepsCategoryAndPrice() {
-        Service service = new Service("Minibar", ServiceCategory.MINIBAR, new BigDecimal("8.00"), "Consumazioni");
+        ServizioExtra service = new ServizioExtra("Minibar", CategoriaServizio.MINIBAR, new BigDecimal("8.00"), "Consumazioni");
         long id = dao.insert(service);
 
-        Service found = dao.findById(id).orElseThrow();
-        assertEquals("Minibar", found.getName());
-        assertEquals(ServiceCategory.MINIBAR, found.getCategory());
-        assertEquals(0, new BigDecimal("8.00").compareTo(found.getPrice()));
-        assertTrue(found.isActive());
+        ServizioExtra found = dao.findById(id).orElseThrow();
+        assertEquals("Minibar", found.getNome());
+        assertEquals(CategoriaServizio.MINIBAR, found.getCategoria());
+        assertEquals(0, new BigDecimal("8.00").compareTo(found.getPrezzo()));
+        assertTrue(found.isAttivo());
     }
 
     @Test
     void updateCanSuspendService() {
-        Service service = new Service("Spa", ServiceCategory.SPA, new BigDecimal("60"), "Ingresso");
+        ServizioExtra service = new ServizioExtra("Spa", CategoriaServizio.SPA, new BigDecimal("60"), "Ingresso");
         dao.insert(service);
 
-        service.setActive(false);
-        service.setPrice(new BigDecimal("65"));
+        service.setAttivo(false);
+        service.setPrezzo(new BigDecimal("65"));
         dao.update(service);
 
-        Service reloaded = dao.findById(service.getId()).orElseThrow();
-        assertFalse(reloaded.isActive());
-        assertEquals(0, new BigDecimal("65").compareTo(reloaded.getPrice()));
+        ServizioExtra reloaded = dao.findById(service.getId()).orElseThrow();
+        assertFalse(reloaded.isAttivo());
+        assertEquals(0, new BigDecimal("65").compareTo(reloaded.getPrezzo()));
     }
 
     @Test
     void findAllReturnsAllServices() {
-        dao.insert(new Service("Colazione", ServiceCategory.BREAKFAST, new BigDecimal("12"), null));
-        dao.insert(new Service("Parcheggio", ServiceCategory.PARKING, new BigDecimal("10"), null));
+        dao.insert(new ServizioExtra("Colazione", CategoriaServizio.BREAKFAST, new BigDecimal("12"), null));
+        dao.insert(new ServizioExtra("Parcheggio", CategoriaServizio.PARKING, new BigDecimal("10"), null));
         assertEquals(2, dao.findAll().size());
     }
 
     @Test
     void deleteRemovesService() {
-        long id = dao.insert(new Service("Lavanderia", ServiceCategory.LAUNDRY, new BigDecimal("15"), null));
+        long id = dao.insert(new ServizioExtra("Lavanderia", CategoriaServizio.LAUNDRY, new BigDecimal("15"), null));
         assertTrue(dao.delete(id));
         assertFalse(dao.findById(id).isPresent());
     }

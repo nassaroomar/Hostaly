@@ -14,8 +14,8 @@ import java.util.Optional;
 
 import database.DatabaseConnection;
 import database.DatabaseException;
-import enums.InvoiceStatus;
-import model.Invoice;
+import enums.StatoFatura;
+import model.Fattura;
 
 public final class InvoiceDao {
 
@@ -28,23 +28,23 @@ public final class InvoiceDao {
         return INSTANCE;
     }
 
-    public long insert(Invoice invoice) {
+    public long insert(Fattura invoice) {
         String sql = "INSERT INTO invoices (booking_id, guest_id, guest_name, room_number, check_in, check_out, "
                 + "issue_date, discount, penalty, total_amount, status, paid_at) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setLong(1, invoice.getBookingId());
-            statement.setLong(2, invoice.getGuestId());
-            statement.setString(3, invoice.getGuestName());
-            statement.setString(4, invoice.getRoomNumber());
+            statement.setLong(1, invoice.getIdPrenotazione());
+            statement.setLong(2, invoice.getIdCliente());
+            statement.setString(3, invoice.getNomeCliente());
+            statement.setString(4, invoice.getNumeroCamera());
             statement.setString(5, invoice.getCheckIn().toString());
             statement.setString(6, invoice.getCheckOut().toString());
-            statement.setString(7, invoice.getIssueDate().toString());
-            statement.setString(8, invoice.getDiscount().toPlainString());
-            statement.setString(9, invoice.getPenalty().toPlainString());
-            statement.setString(10, invoice.getTotalAmount().toPlainString());
-            statement.setString(11, invoice.getStatus().name());
-            statement.setString(12, toText(invoice.getPaidAt()));
+            statement.setString(7, invoice.getDataEmissione().toString());
+            statement.setString(8, invoice.getSconto().toPlainString());
+            statement.setString(9, invoice.getPenale().toPlainString());
+            statement.setString(10, invoice.getTotale().toPlainString());
+            statement.setString(11, invoice.getStato().name());
+            statement.setString(12, toText(invoice.getDataPagamento()));
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 keys.next();
@@ -57,7 +57,7 @@ public final class InvoiceDao {
         }
     }
 
-    public Optional<Invoice> findById(long id) {
+    public Optional<Fattura> findById(long id) {
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM invoices WHERE id = ?")) {
             statement.setLong(1, id);
             try (ResultSet rs = statement.executeQuery()) {
@@ -68,22 +68,22 @@ public final class InvoiceDao {
         }
     }
 
-    public List<Invoice> findAll() {
+    public List<Fattura> findAll() {
         return query("SELECT * FROM invoices ORDER BY id", null);
     }
 
-    public List<Invoice> findByGuestId(long guestId) {
+    public List<Fattura> findByGuestId(long guestId) {
         return query("SELECT * FROM invoices WHERE guest_id = ? ORDER BY id", guestId);
     }
 
-    public void update(Invoice invoice) {
+    public void update(Fattura invoice) {
         String sql = "UPDATE invoices SET discount = ?, penalty = ?, total_amount = ?, status = ?, paid_at = ? WHERE id = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
-            statement.setString(1, invoice.getDiscount().toPlainString());
-            statement.setString(2, invoice.getPenalty().toPlainString());
-            statement.setString(3, invoice.getTotalAmount().toPlainString());
-            statement.setString(4, invoice.getStatus().name());
-            statement.setString(5, toText(invoice.getPaidAt()));
+            statement.setString(1, invoice.getSconto().toPlainString());
+            statement.setString(2, invoice.getPenale().toPlainString());
+            statement.setString(3, invoice.getTotale().toPlainString());
+            statement.setString(4, invoice.getStato().name());
+            statement.setString(5, toText(invoice.getDataPagamento()));
             statement.setLong(6, invoice.getId());
             statement.executeUpdate();
         } catch (SQLException e) {
@@ -100,8 +100,8 @@ public final class InvoiceDao {
         }
     }
 
-    private List<Invoice> query(String sql, Long parameter) {
-        List<Invoice> invoices = new ArrayList<>();
+    private List<Fattura> query(String sql, Long parameter) {
+        List<Fattura> invoices = new ArrayList<>();
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
             if (parameter != null) {
                 statement.setLong(1, parameter);
@@ -117,8 +117,8 @@ public final class InvoiceDao {
         }
     }
 
-    private Invoice map(ResultSet rs) throws SQLException {
-        Invoice invoice = new Invoice(
+    private Fattura map(ResultSet rs) throws SQLException {
+        Fattura invoice = new Fattura(
                 rs.getLong("booking_id"),
                 rs.getLong("guest_id"),
                 rs.getString("guest_name"),
@@ -129,9 +129,9 @@ public final class InvoiceDao {
                 new BigDecimal(rs.getString("discount")),
                 new BigDecimal(rs.getString("penalty")),
                 new BigDecimal(rs.getString("total_amount")),
-                InvoiceStatus.valueOf(rs.getString("status")));
+                StatoFatura.valueOf(rs.getString("status")));
         invoice.setId(rs.getLong("id"));
-        invoice.setPaidAt(fromText(rs.getString("paid_at")));
+        invoice.setDataPagamento(fromText(rs.getString("paid_at")));
         return invoice;
     }
 
