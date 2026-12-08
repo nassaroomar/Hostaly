@@ -32,11 +32,11 @@ public class Cliente extends Utenti {
     }
 
     /**
-     *
+     * Session invalidation is handled by service.SessionManager (FR-03).
      */
     @Override
     public void logout() {
-        // TODO implement here
+        super.logout();
     }
 
     /**
