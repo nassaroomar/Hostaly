@@ -1,6 +1,7 @@
 package model;
 
 import enums.Ruolo;
+import util.PasswordHasher;
 
 /**
  * Abstract base class of every user of the system.
@@ -49,15 +50,19 @@ public abstract class Utenti {
      * @return
      */
     public boolean login(String username, String password) {
-        // TODO implement here
-        return false;
+        if (!this.active || username == null || password == null || this.passwordHash == null) {
+            return false;
+        }
+        return username.trim().equalsIgnoreCase(this.username)
+                && PasswordHasher.verify(password, this.passwordHash);
     }
 
     /**
-     *
+     * Ends the current access. Session invalidation is handled by
+     * {@code service.SessionManager}; subclasses may hook extra cleanup here.
      */
     public void logout() {
-        // TODO implement here
+        // no local state to clear: sessions live in service.SessionManager
     }
 
     public Long getId() {
