@@ -3,6 +3,8 @@ package model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import enums.StatoFatura;
 
@@ -80,10 +82,33 @@ public class Fattura {
     private LocalDateTime dataPagamento;
 
     /**
-     *
+     * Analytical lines of the invoice (room nights, services, penalty).
+     */
+    private final List<RigaFattura> righe = new ArrayList<>();
+
+    /**
+     * Marks the invoice as paid, recording the payment time when missing.
      */
     public void segnaComePagata() {
-        // TODO implement here
+        this.stato = StatoFatura.PAID;
+        if (this.dataPagamento == null) {
+            this.dataPagamento = LocalDateTime.now();
+        }
+    }
+
+    /**
+     * Adds an analytical line to the invoice.
+     *
+     * @param riga
+     */
+    public void aggiungiRiga(RigaFattura riga) {
+        if (riga != null) {
+            righe.add(riga);
+        }
+    }
+
+    public List<RigaFattura> getRighe() {
+        return righe;
     }
 
     public Long getId() {

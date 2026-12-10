@@ -76,6 +76,19 @@ public final class InvoiceDao {
         return query("SELECT * FROM invoices WHERE guest_id = ? ORDER BY id", guestId);
     }
 
+    /** First invoice issued for the given booking, if any. */
+    public Optional<Fattura> findByBookingId(long bookingId) {
+        try (PreparedStatement statement = connection().prepareStatement(
+                "SELECT * FROM invoices WHERE booking_id = ? ORDER BY id")) {
+            statement.setLong(1, bookingId);
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Ricerca fattura per prenotazione fallita", e);
+        }
+    }
+
     public void update(Fattura invoice) {
         String sql = "UPDATE invoices SET discount = ?, penalty = ?, total_amount = ?, status = ?, paid_at = ? WHERE id = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {

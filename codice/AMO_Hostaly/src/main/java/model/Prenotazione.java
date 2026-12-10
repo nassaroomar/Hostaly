@@ -3,6 +3,7 @@ package model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 import enums.StatoPrenotazione;
 
@@ -72,29 +73,50 @@ public class Prenotazione {
     private String nota;
 
     /**
+     * Penalty currently applied to the booking (0.00 when none).
+     *
      * @return
      */
     public BigDecimal calcolaPenale() {
-        // TODO implement here
-        return null;
+        return penale == null ? BigDecimal.ZERO : penale;
     }
 
     /**
+     * Total owed for the booking: stay amount plus penalty.
+     *
      * @return
      */
     public BigDecimal calcolaTotale() {
-        // TODO implement here
-        return null;
+        BigDecimal soggiorno = prezzoCameraTotale == null ? BigDecimal.ZERO : prezzoCameraTotale;
+        return soggiorno.add(calcolaPenale());
     }
 
     /**
+     * True when the stay [checkIn, checkOut) of this booking overlaps the
+     * given interval (rules R2 / R3).
+     *
      * @param checkIn
      * @param checkOut
      * @return
      */
     public boolean verificaSovrapposizione(LocalDate checkIn, LocalDate checkOut) {
-        // TODO implement here
-        return false;
+        if (this.checkIn == null || this.checkOut == null || checkIn == null || checkOut == null) {
+            return false;
+        }
+        return this.checkIn.isBefore(checkOut) && this.checkOut.isAfter(checkIn);
+    }
+
+    /**
+     * Number of nights of the stay (0 when dates are missing or inverted).
+     *
+     * @return
+     */
+    public int getNotti() {
+        if (checkIn == null || checkOut == null) {
+            return 0;
+        }
+        long notti = ChronoUnit.DAYS.between(checkIn, checkOut);
+        return notti > 0 ? (int) notti : 0;
     }
 
     public long getId() {

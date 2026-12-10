@@ -38,12 +38,17 @@ public class Stagione {
     private double moltiplicatore;
 
     /**
+     * True when the given date falls inside the season window (both bounds
+     * included).
+     *
      * @param data
      * @return
      */
     public boolean applicabileA(LocalDate data) {
-        // TODO implement here
-        return false;
+        if (data == null || dataInizio == null || dataFine == null) {
+            return false;
+        }
+        return !data.isBefore(dataInizio) && !data.isAfter(dataFine);
     }
 
     public Long getId() {
