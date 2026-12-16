@@ -4,12 +4,19 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import enums.StatoPrenotazione;
 
 /**
  * Booking of a room. Generated from the class diagram and completed
  * with the fields that existed in the previous Booking model.
+ *
+ * It is the subject of the Observer pattern: every state change (and every
+ * change of the stay dates) is notified to the registered
+ * {@link PrenotazioneObserver}s, so the client notification and the room
+ * state can react without this class knowing them (SRS FR-17, FR-18).
  */
 public class Prenotazione {
 
@@ -71,6 +78,72 @@ public class Prenotazione {
     private String annullataDa;
 
     private String nota;
+
+    /** Observers notified on every change (Observer pattern). */
+    private final transient List<PrenotazioneObserver> osservatori = new CopyOnWriteArrayList<>();
+
+    /**
+     * Registers an observer of the booking state changes.
+     *
+     * @param osservatore
+     */
+    public void aggiungiOsservatore(PrenotazioneObserver osservatore) {
+        if (osservatore != null && !osservatori.contains(osservatore)) {
+            osservatori.add(osservatore);
+        }
+    }
+
+    /**
+     * Removes a previously registered observer.
+     *
+     * @param osservatore
+     */
+    public void rimuoviOsservatore(PrenotazioneObserver osservatore) {
+        osservatori.remove(osservatore);
+    }
+
+    /** Number of observers currently registered on this booking. */
+    public int getNumeroOsservatori() {
+        return osservatori.size();
+    }
+
+    /**
+     * Notifies every registered observer with the current state of the
+     * booking (FR-18).
+     */
+    public void notificaOsservatori() {
+        for (PrenotazioneObserver osservatore : osservatori) {
+            osservatore.update(this);
+        }
+    }
+
+    /**
+     * Moves the booking to a new state and notifies the observers when the
+     * state actually changes.
+     *
+     * @param stato
+     */
+    public void setStato(StatoPrenotazione stato) {
+        if (this.stato == stato) {
+            return;
+        }
+        this.stato = stato;
+        notificaOsservatori();
+    }
+
+    /**
+     * Moves the stay to new dates and notifies the observers: the caller is
+     * responsible for re-checking availability and re-pricing the quote
+     * before calling it (FR-17).
+     *
+     * @param checkIn
+     * @param checkOut
+     */
+    public void aggiornaDate(LocalDate checkIn, LocalDate checkOut) {
+        this.checkIn = checkIn;
+        this.checkOut = checkOut;
+        notificaOsservatori();
+    }
 
     /**
      * Penalty currently applied to the booking (0.00 when none).
@@ -145,10 +218,6 @@ public class Prenotazione {
 
     public StatoPrenotazione getStato() {
         return stato;
-    }
-
-    public void setStato(StatoPrenotazione stato) {
-        this.stato = stato;
     }
 
     public BigDecimal getPrezzoCameraTotale() {
