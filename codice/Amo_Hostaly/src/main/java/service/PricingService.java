@@ -35,14 +35,25 @@ public class PricingService {
             throw new ValidationException("Camera o data non valide per il calcolo della tariffa");
         }
         BigDecimal rate = room.getPrezzoBase();
-        Stagione season = seasons.findAll().stream()
-                .filter(s -> s.applicabileA(night))
-                .findFirst()
-                .orElse(null);
+        Stagione season = stagioneDelGiorno(night);
         if (season != null) {
             rate = rate.multiply(BigDecimal.valueOf(season.getMoltiplicatore()));
         }
         return rate.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Season covering the given night, or null when no active season
+     * applies: the quote uses it to show which factor produced each rate.
+     */
+    public Stagione stagioneDelGiorno(LocalDate night) {
+        if (night == null) {
+            return null;
+        }
+        return seasons.findAll().stream()
+                .filter(s -> s.applicabileA(night))
+                .findFirst()
+                .orElse(null);
     }
 
     /** Total of the stay, priced night by night. */

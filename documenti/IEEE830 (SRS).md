@@ -3,7 +3,7 @@
 | Campo | Dettaglio |
 |---|---|
 | **Progetto** | Hostaly — Sistema di Gestione Hotel (Corso di Ingegneria del Software, UNIBG) |
-| **Versione** | 1.4 — 02/12/2026 (revisione della v1.0 del 22/11/2026; vedi §6) |
+| **Versione** | 1.5 — 16/12/2026 (revisione della v1.4 del 02/12/2026; vedi §6) |
 | **Standard di riferimento** | IEEE Std 830-1998 · ISO/IEC/IEEE 29148 |
 | **Team di sviluppo** | Omar (Modulo Admin) · Mohamed (Modulo Client) · Ahmed (Modulo Gestore) |
 
@@ -281,7 +281,8 @@ Mapping preliminare tra requisiti e classi di test. Nomi definitivi e numero dei
 | Classe di Test prevista (`src/test/java`) | Requisiti coperti | Regole di business | Stato |
 |---|---|---|---|
 | `AuthServiceTest` | FR-01, FR-02, FR-03, FR-04, FR-05 | — | Pianificato |
-| `BookingServiceTest` | FR-13, FR-14, FR-15, FR-16, FR-17, FR-18 | R1, R2, R3, R4 | Pianificato |
+| `BookingServiceTest` | FR-13, FR-14, FR-15, FR-16, FR-17, FR-18 | R1, R2, R3, R4 | Implementato |
+| `PreventivoTest` | FR-08, FR-10, FR-11, FR-12 | — | Implementato |
 | `CancellationPolicyTest` | FR-19, FR-20, FR-34 | R5 | Pianificato |
 | `CheckInOutTest` | FR-21, FR-22, FR-23 | R6, R7 | Pianificato |
 | `InvoicePricingTest` | FR-08, FR-10, FR-11, FR-12, FR-24, FR-25, FR-26 | R7 | Pianificato |
@@ -326,5 +327,6 @@ Mapping preliminare tra requisiti e classi di test. Nomi definitivi e numero dei
 - Stato: indicati come ancora da completare `log4j2.xml` e `Clock`.
 - v1.3: i punti 1-6 del §6.1 sono stati compilati con le scelte progettuali concordate; FR-34 aggiunto alla riga `CancellationPolicyTest` del §5.1 e stato delle righe del §5.1 portato a "Pianificato".
 - v1.4: allineamento con il progetto Hostaly corrente (repository `codice/AMO_Hostaly`): NFR-07 aggiornato con nomi di classi coerenti con il codice (`Booking`, `Invoice`, `Room`); R3 chiarito distinguendo `REJECTED` (rifiuto Gestore) da `CANCELLED` (ritiro cliente/scadenza PENDING) con penale 0,00 €; FR-16 esplicita il riutilizzo dei campi `cancelled_*` anche per `REJECTED`; FR-34 normalizzato al formato standard dei requisiti; FR-33/§5.1 resi coerenti (stato pianificato); SEC-02 precisa l'hashing PBKDF2WithHmacSHA256 come in `util/PasswordHasher`. |
+- v1.5: §5.1 — `BookingServiceTest` (FR-13..FR-18, regole R1-R4) e nuovo `PreventivoTest` (FR-08, FR-10..FR-12) passati da "Pianificato" a "Implementato", in seguito all'implementazione del motore di prezzatura con generazione del preventivo per date specifiche (interfaccia `MotorePrezzatura` + Adattatore `PrezzaturaAdapter` su `PricingService`) e della logica di prenotazione con controllo disponibilità/conflitti e notifica degli eventi (soggetto `Prenotazione`, osservatore `NotificaClienteObserver`). |
 
 *Documento redatto in conformità allo standard IEEE 830 per il progetto Hostaly — Università degli Studi di Bergamo (UNIBG).*
