@@ -76,6 +76,10 @@ public final class BookingDao {
         return query("SELECT * FROM bookings WHERE guest_id = ? ORDER BY id", guestId);
     }
 
+    public List<Prenotazione> findByRoomId(long roomId) {
+        return query("SELECT * FROM bookings WHERE room_id = ? ORDER BY id", roomId);
+    }
+
     public void update(Prenotazione booking) {
         String sql = "UPDATE bookings SET check_in = ?, check_out = ?, status = ?, confirmed_at = ?, cancelled_at = ?, "
                 + "cancelled_by = ?, cancellation_penalty = ?, note = ? WHERE id = ?";

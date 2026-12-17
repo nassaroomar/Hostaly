@@ -12,7 +12,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import dao.BookingDao;
+import dao.BookingServiceLineDao;
+import dao.InvoiceDao;
 import dao.RoomDao;
+import dao.ServiceDao;
 import dao.UserDao;
 import enums.Ruolo;
 import enums.StatoCamera;
@@ -21,7 +24,9 @@ import enums.TipologiaCamera;
 import model.Camera;
 import model.Prenotazione;
 import model.PrenotazioneObserver;
+import model.PrenotazioneServizio;
 import model.Preventivo;
+import model.ServizioExtra;
 import model.Utenti;
 
 /**
@@ -55,6 +60,12 @@ public class BookingService {
     private final RoomDao rooms = RoomDao.getInstance();
 
     private final UserDao users = UserDao.getInstance();
+
+    private final ServiceDao services = ServiceDao.getInstance();
+
+    private final BookingServiceLineDao serviceLines = BookingServiceLineDao.getInstance();
+
+    private final InvoiceDao invoices = InvoiceDao.getInstance();
 
     private final MotorePrezzatura pricing;
 
@@ -302,6 +313,93 @@ public class BookingService {
     }
 
     // ------------------------------------------------------------------
+    // Extra services (FR-27, rule R8)
+    // ------------------------------------------------------------------
+
+    /**
+     * Adds an extra service to an active booking (CONFIRMED or CHECKED_IN),
+     * freezing the current catalogue price as unit price snapshot (FR-27,
+     * R8). Allowed to the owner of the booking or to the staff.
+     *
+     * @param serviceDate date of use, inside [checkIn, checkOut]; today when
+     *                    null
+     */
+    public PrenotazioneServizio addExtraService(Sessione session, long bookingId, long serviceId,
+                                               int quantity, LocalDate serviceDate) {
+        Utenti actor = access.requireAuthenticated(session);
+        Prenotazione booking = requireBooking(bookingId);
+        requireOwnerOrStaff(actor, booking);
+        requireActiveBooking(booking, "aggiungere");
+        if (quantity < 1) {
+            throw new ValidationException("La quantita' deve essere almeno 1");
+        }
+        ServizioExtra service = services.findById(serviceId)
+                .orElseThrow(() -> new ValidationException("Servizio inesistente con id=" + serviceId));
+        if (!service.isAttivo()) {
+            throw new ConflictException("Il servizio " + service.getNome() + " non e' attualmente disponibile");
+        }
+        LocalDate date = serviceDate != null ? serviceDate : LocalDate.now(clock);
+        if (date.isBefore(booking.getCheckIn()) || date.isAfter(booking.getCheckOut())) {
+            throw new ValidationException("La data del servizio deve rientrare nel soggiorno "
+                    + booking.getCheckIn() + " -> " + booking.getCheckOut());
+        }
+
+        PrenotazioneServizio line = new PrenotazioneServizio();
+        line.setIdPrenotazione(booking.getId());
+        line.setIdServizio(service.getId());
+        line.setNomeServizio(service.getNome());
+        line.setCategoria(service.getCategoria());
+        line.setPrezzoUnitarioSnapshot(service.getPrezzo());
+        line.setQuantita(quantity);
+        line.setDataServizio(date);
+        line.setAggiuntoDa(actor.getUsername());
+        serviceLines.insert(line);
+
+        LOGGER.info("event=EXTRA_SERVICE_ADDED bookingId={} serviceId={} service={} qty={} price={} date={} user={}",
+                bookingId, serviceId, service.getNome(), quantity, service.getPrezzo(), date, actor.getUsername());
+        return line;
+    }
+
+    /**
+     * Removes a service line from a booking (FR-27, R8). Allowed only while
+     * the booking is active and before the invoice is issued.
+     */
+    public boolean removeExtraService(Sessione session, long bookingId, long lineId) {
+        Utenti actor = access.requireAuthenticated(session);
+        Prenotazione booking = requireBooking(bookingId);
+        requireOwnerOrStaff(actor, booking);
+        requireActiveBooking(booking, "rimuovere");
+        if (invoices.findByBookingId(bookingId).isPresent()) {
+            throw new ConflictException("Impossibile rimuovere servizi: fattura gia' emessa");
+        }
+        PrenotazioneServizio line = serviceLines.findById(lineId)
+                .orElseThrow(() -> new ValidationException("Riga servizio inesistente con id=" + lineId));
+        if (line.getIdPrenotazione() != bookingId) {
+            throw new ValidationException("La riga servizio " + lineId
+                    + " non appartiene alla prenotazione " + bookingId);
+        }
+        boolean removed = serviceLines.delete(lineId);
+        if (removed) {
+            LOGGER.info("event=EXTRA_SERVICE_REMOVED bookingId={} lineId={} serviceId={} user={}",
+                    bookingId, lineId, line.getIdServizio(), actor.getUsername());
+        }
+        return removed;
+    }
+
+    /** Service lines of a booking, visible to the owner or to the staff. */
+    public List<PrenotazioneServizio> findServiceLines(Sessione session, long bookingId) {
+        Utenti actor = access.requireAuthenticated(session);
+        Prenotazione booking = requireBooking(bookingId);
+        requireOwnerOrStaff(actor, booking);
+        return serviceLines.findByBookingId(bookingId);
+    }
+
+    // TODO (FR-28): catalogue management is not implemented yet - a
+    // ServiceCatalogService will wrap ServiceDao with ADMIN-only access
+    // control, name / category / price validation and activation or
+    // suspension of the services.
+
+    // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
 
@@ -370,6 +468,15 @@ public class BookingService {
         }
     }
 
+    /** R8: extra services can be managed only on active bookings. */
+    private static void requireActiveBooking(Prenotazione booking, String operation) {
+        if (booking.getStato() != StatoPrenotazione.CONFIRMED
+                && booking.getStato() != StatoPrenotazione.CHECKED_IN) {
+            throw new ConflictException("Impossibile " + operation + " servizi: servono prenotazioni"
+                    + " CONFIRMED o CHECKED_IN (stato attuale: " + booking.getStato() + ")");
+        }
+    }
+
     /** Owner of the booking or reception staff. */
     private void requireOwnerOrStaff(Utenti actor, Prenotazione booking) {
         boolean staff = actor.getRole() == Ruolo.GESTORE || actor.getRole() == Ruolo.ADMIN;
@@ -420,4 +527,7 @@ public class BookingService {
         }
         return note + "; " + formatted;
     }
+
+    // TODO (FR-29 .. FR-31): reporting is not implemented yet - a
+    // ReportService will compute occupancy, revenue and dashboard statistics.
 }

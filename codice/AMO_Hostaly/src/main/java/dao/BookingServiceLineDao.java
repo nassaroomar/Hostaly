@@ -9,6 +9,7 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import database.DatabaseConnection;
 import database.DatabaseException;
@@ -67,6 +68,28 @@ public final class BookingServiceLineDao {
             return lines;
         } catch (SQLException e) {
             throw new DatabaseException("Lettura servizi extra della prenotazione fallita", e);
+        }
+    }
+
+    public Optional<PrenotazioneServizio> findById(long id) {
+        try (PreparedStatement statement = connection()
+                .prepareStatement("SELECT * FROM booking_service_lines WHERE id = ?")) {
+            statement.setLong(1, id);
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Ricerca servizio extra fallita", e);
+        }
+    }
+
+    public boolean delete(long id) {
+        try (PreparedStatement statement = connection()
+                .prepareStatement("DELETE FROM booking_service_lines WHERE id = ?")) {
+            statement.setLong(1, id);
+            return statement.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new DatabaseException("Eliminazione servizio extra fallita", e);
         }
     }
 
