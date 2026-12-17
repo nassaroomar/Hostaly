@@ -60,6 +60,17 @@ public final class RoomDao {
         }
     }
 
+    public Optional<Camera> findByNumber(String number) {
+        try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM rooms WHERE number = ?")) {
+            statement.setString(1, number);
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Ricerca camera per numero fallita", e);
+        }
+    }
+
     public List<Camera> findAll() {
         List<Camera> rooms = new ArrayList<>();
         try (PreparedStatement statement = connection().prepareStatement("SELECT * FROM rooms ORDER BY number");
