@@ -1,6 +1,7 @@
 package serviceTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,6 +20,7 @@ import dao.ServiceDao;
 import dao.UserDao;
 import database.PopolaDatabase;
 import databaseTest.TestDatabase;
+import enums.CategoriaServizio;
 import model.Camera;
 import model.Cliente;
 import model.Prenotazione;
@@ -32,6 +34,7 @@ import service.ConflictException;
 import service.InvoiceService;
 import service.PrezzaturaAdapter;
 import service.PricingService;
+import service.ServiceCatalogService;
 import service.Sessione;
 import service.ValidationException;
 import util.PasswordHasher;
@@ -47,6 +50,7 @@ class ExtraServiceTest {
     private TestClock clock;
     private AuthService auth;
     private BookingService bookings;
+    private ServiceCatalogService catalog;
     private Sessione admin;
     private Sessione gestore;
     private Sessione mario;
@@ -61,6 +65,7 @@ class ExtraServiceTest {
         auth = new AuthService();
         bookings = new BookingService(new PrezzaturaAdapter(new PricingService(), clock),
                 auth.access(), clock);
+        catalog = new ServiceCatalogService(auth.access());
         admin = auth.login("admin", "admin123");
         gestore = auth.login("gestore", "gestore123");
         mario = auth.login("mario", "mario123");
@@ -216,6 +221,68 @@ class ExtraServiceTest {
                 booking.getId(), breakfast.getId(), 1, TODAY));
         assertThrows(ConflictException.class, () -> bookings.removeExtraService(gestore,
                 booking.getId(), line.getId()));
+    }
+
+    // ------------------------------------------------------------------
+    // FR-28 - Catalogo servizi
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("FR-28: il catalogo lo gestisce solo l'Admin e con dati validi")
+    void catalogIsAdminOnlyAndValidated() {
+        assertThrows(AuthorizationException.class, () -> catalog.add(gestore, "Spa",
+                CategoriaServizio.SPA, new BigDecimal("40.00"), ""));
+        assertThrows(ValidationException.class, () -> catalog.add(admin, " ",
+                CategoriaServizio.SPA, new BigDecimal("40.00"), ""));
+        assertThrows(ValidationException.class, () -> catalog.add(admin, "Spa",
+                null, new BigDecimal("40.00"), ""));
+        assertThrows(ValidationException.class, () -> catalog.add(admin, "Spa",
+                CategoriaServizio.SPA, BigDecimal.ZERO, ""));
+
+        int activeBefore = catalog.findActive().size();
+        ServizioExtra created = catalog.add(admin, "Spa", CategoriaServizio.SPA,
+                new BigDecimal("40.00"), "Sauna");
+        assertTrue(created.isAttivo());
+        assertEquals(activeBefore + 1, catalog.findActive().size());
+    }
+
+    @Test
+    @DisplayName("FR-28: l'Admin modifica i dati del servizio")
+    void catalogUpdateChangesFields() {
+        ServizioExtra service = catalog.add(admin, "Spa", CategoriaServizio.SPA,
+                new BigDecimal("40.00"), "Sauna");
+
+        ServizioExtra updated = catalog.update(admin, service.getId(), "Spa premium",
+                CategoriaServizio.SPA, new BigDecimal("55.00"), "Sauna e massaggi");
+        assertEquals("Spa premium", updated.getNome());
+        assertEquals(0, new BigDecimal("55.00").compareTo(catalog.get(service.getId()).getPrezzo()));
+        assertEquals("Sauna e massaggi", catalog.get(service.getId()).getDescrizione());
+
+        assertThrows(AuthorizationException.class, () -> catalog.update(gestore, service.getId(),
+                "Spa", CategoriaServizio.SPA, new BigDecimal("10.00"), ""));
+    }
+
+    @Test
+    @DisplayName("FR-28: sospensione solo Admin, lo snapshot storico resta valido")
+    void catalogStateIsAdminOnly() {
+        ServizioExtra service = catalog.add(admin, "Spa", CategoriaServizio.SPA,
+                new BigDecimal("40.00"), "Sauna");
+        Prenotazione booking = activeBooking();
+        PrenotazioneServizio line = bookings.addExtraService(gestore, booking.getId(),
+                service.getId(), 1, TODAY);
+
+        assertThrows(AuthorizationException.class,
+                () -> catalog.setActive(gestore, service.getId(), false));
+        catalog.setActive(admin, service.getId(), false);
+
+        assertFalse(catalog.get(service.getId()).isAttivo());
+        assertTrue(catalog.findActive().stream().noneMatch(item -> item.getId().equals(service.getId())));
+        assertEquals(1, catalog.findAll().stream()
+                .filter(item -> item.getId().equals(service.getId())).count());
+
+        PrenotazioneServizio stored = BookingServiceLineDao.getInstance()
+                .findByBookingId(booking.getId()).get(0);
+        assertEquals(0, line.getPrezzoUnitarioSnapshot().compareTo(stored.getPrezzoUnitarioSnapshot()));
     }
 
     private Prenotazione activeBooking() {

@@ -394,11 +394,6 @@ public class BookingService {
         return serviceLines.findByBookingId(bookingId);
     }
 
-    // TODO (FR-28): catalogue management is not implemented yet - a
-    // ServiceCatalogService will wrap ServiceDao with ADMIN-only access
-    // control, name / category / price validation and activation or
-    // suspension of the services.
-
     // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
@@ -527,7 +522,4 @@ public class BookingService {
         }
         return note + "; " + formatted;
     }
-
-    // TODO (FR-29 .. FR-31): reporting is not implemented yet - a
-    // ReportService will compute occupancy, revenue and dashboard statistics.
 }
