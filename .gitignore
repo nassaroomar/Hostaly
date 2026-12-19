@@ -28,3 +28,11 @@ target/
 
 # Local SQLite database
 hostaly.db
+
+# Vaadin frontend tooling (generated)
+node_modules/
+**/src/main/frontend/generated/
+**/src/main/bundles/
+vite.generated.ts
+.npmrc
+pnpmfile.js
