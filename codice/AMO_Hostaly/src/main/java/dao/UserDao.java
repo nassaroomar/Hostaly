@@ -79,13 +79,14 @@ public final class UserDao {
     }
 
     public void update(Utenti user) {
-        String sql = "UPDATE users SET password_hash = ?, full_name = ?, email = ?, active = ? WHERE id = ?";
+        String sql = "UPDATE users SET password_hash = ?, full_name = ?, email = ?, role = ?, active = ? WHERE id = ?";
         try (PreparedStatement statement = connection().prepareStatement(sql)) {
             statement.setString(1, user.getPasswordHash());
             statement.setString(2, user.getFullName());
             statement.setString(3, user.getEmail());
-            statement.setInt(4, user.isActive() ? 1 : 0);
-            statement.setLong(5, user.getId());
+            statement.setString(4, user.getRole().name());
+            statement.setInt(5, user.isActive() ? 1 : 0);
+            statement.setLong(6, user.getId());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new DatabaseException("Aggiornamento utente fallito", e);
