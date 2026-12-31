@@ -23,6 +23,11 @@ import ui.util.UiFeedback;
 import ui.util.UiText;
 import ui.view.LoginView;
 import ui.view.admin.AdminHomeView;
+import ui.view.admin.AdminRatesView;
+import ui.view.admin.AdminReportsView;
+import ui.view.admin.AdminRoomsView;
+import ui.view.admin.AdminServicesView;
+import ui.view.admin.AdminStaffView;
 import ui.view.client.ClientHomeView;
 import ui.view.gestore.GestoreHomeView;
 
@@ -121,12 +126,21 @@ public class MainLayout extends AppLayout {
         navigation.setLabel("Navigazione");
         if (role == null) {
             navigation.addItem(new SideNavItem("Accedi", LoginView.class));
+        } else if (role == Ruolo.ADMIN) {
+            navigation.addItem(new SideNavItem("Dashboard", AdminHomeView.class));
+            navigation.addItem(new SideNavItem("Camere", AdminRoomsView.class));
+            navigation.addItem(new SideNavItem("Tariffe e stagioni", AdminRatesView.class));
+            navigation.addItem(new SideNavItem("Personale", AdminStaffView.class));
+            navigation.addItem(new SideNavItem("Catalogo servizi", AdminServicesView.class));
+            navigation.addItem(new SideNavItem("Report e statistiche", AdminReportsView.class));
         } else {
             navigation.addItem(new SideNavItem("Dashboard", homeView(role)));
         }
         drawer.add(navigation);
 
-        Span hint = new Span("Le altre sezioni dell'area saranno aggiunte nei prossimi incrementi.");
+        Span hint = new Span(role == Ruolo.ADMIN
+                ? "Area amministrazione: camere, tariffe, personale, servizi e report."
+                : "Le altre sezioni dell'area saranno aggiunte nei prossimi incrementi.");
         hint.getStyle()
                 .set("font-size", "var(--lumo-font-size-xs)")
                 .set("color", "var(--lumo-secondary-text-color)")

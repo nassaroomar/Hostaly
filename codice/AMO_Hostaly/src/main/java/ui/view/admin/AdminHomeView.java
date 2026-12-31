@@ -14,7 +14,7 @@ import enums.StatoCamera;
 import enums.StatoPrenotazione;
 import service.AuthService;
 import service.ReportService;
-import ui.components.ComingSoonCard;
+import ui.components.FeatureCard;
 import ui.components.PageHeader;
 import ui.components.StatCard;
 import ui.layout.MainLayout;
@@ -49,16 +49,21 @@ public class AdminHomeView extends ProtectedView {
         add(configuration);
 
         FlexLayout modules = new FlexLayout(
-                new ComingSoonCard("Camere e manutenzione",
-                        "Anagrafica camere, stato operativo e apertura della manutenzione.", VaadinIcon.BED),
-                new ComingSoonCard("Stagioni e tariffe",
-                        "Tariffa base, periodi stagionali e moltiplicatori di prezzo.", VaadinIcon.CALENDAR),
-                new ComingSoonCard("Personale",
-                        "Creazione degli account Gestore/Admin e attivazione o disattivazione.", VaadinIcon.USERS),
-                new ComingSoonCard("Catalogo servizi",
-                        "Servizi extra, prezzi e sospensione dal catalogo.", VaadinIcon.COG),
-                new ComingSoonCard("Report e statistiche",
-                        "Occupazione, ricavi e andamento mensile per l'amministrazione.", VaadinIcon.CHART));
+                new FeatureCard("Camere e manutenzione",
+                        "Anagrafica camere, stato operativo e apertura della manutenzione.",
+                        VaadinIcon.BED, AdminRoomsView.class),
+                new FeatureCard("Stagioni e tariffe",
+                        "Tariffa base, periodi stagionali e moltiplicatori di prezzo.",
+                        VaadinIcon.CALENDAR, AdminRatesView.class),
+                new FeatureCard("Personale",
+                        "Creazione degli account Gestore/Admin, modifica ruolo e attivazione o disattivazione.",
+                        VaadinIcon.USERS, AdminStaffView.class),
+                new FeatureCard("Catalogo servizi",
+                        "Servizi extra, prezzi, categorie e sospensione dal catalogo.",
+                        VaadinIcon.COG, AdminServicesView.class),
+                new FeatureCard("Report e statistiche",
+                        "Occupazione, ricavi, andamento mensile e statistiche per l'amministrazione.",
+                        VaadinIcon.CHART, AdminReportsView.class));
         modules.getStyle().set("gap", "1rem").set("width", "100%");
         modules.setFlexWrap(FlexLayout.FlexWrap.WRAP);
         add(modules);
