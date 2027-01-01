@@ -6,6 +6,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import service.AuthService;
+import service.BookingService;
+import service.CheckInOutService;
+import service.InvoiceService;
+import service.PrezzaturaAdapter;
+import service.PricingService;
 import service.ReportService;
 import service.RoomService;
 import service.SeasonService;
@@ -47,5 +52,25 @@ public class AppConfig {
     @Bean
     public ServiceCatalogService serviceCatalogService(AuthService authService) {
         return new ServiceCatalogService(authService.access());
+    }
+
+    @Bean
+    public PricingService pricingService() {
+        return new PricingService();
+    }
+
+    @Bean
+    public InvoiceService invoiceService(AuthService authService, PricingService pricingService, Clock clock) {
+        return new InvoiceService(pricingService, authService.access(), clock);
+    }
+
+    @Bean
+    public BookingService bookingService(AuthService authService, PricingService pricingService, Clock clock) {
+        return new BookingService(new PrezzaturaAdapter(pricingService, clock), authService.access(), clock);
+    }
+
+    @Bean
+    public CheckInOutService checkInOutService(AuthService authService, InvoiceService invoiceService, Clock clock) {
+        return new CheckInOutService(invoiceService, authService.access(), clock);
     }
 }
