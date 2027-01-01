@@ -29,4 +29,8 @@ public final class UiFormat {
     public static String date(LocalDate value) {
         return value == null ? "-" : value.format(DATE);
     }
+
+    public static String factor(double value) {
+        return String.format(ITALY, "%.2f", value) + "x";
+    }
 }

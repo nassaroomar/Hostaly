@@ -167,6 +167,50 @@ public class AuthService {
         return target;
     }
 
+    /**
+     * Updates the profile and role of a staff account (FR-05): only the ADMIN
+     * can do it. The password is changed only when a new one is provided.
+     */
+    public Utenti updateStaff(Sessione session, Long userId, String fullName, Ruolo role, String newPassword) {
+        Utenti actor = access.requireAdmin(session);
+        if (userId == null) {
+            throw new ValidationException("Account da modificare obbligatorio");
+        }
+        Utenti target = users.findById(userId)
+                .orElseThrow(() -> new ValidationException("Account inesistente con id=" + userId));
+        if (target.getRole() != Ruolo.ADMIN && target.getRole() != Ruolo.GESTORE) {
+            throw new ValidationException("E' possibile modificare solo gli account dello staff");
+        }
+        if (role == null || role == Ruolo.CLIENTE) {
+            throw new ValidationException("Un account staff deve avere ruolo GESTORE o ADMIN");
+        }
+        if (fullName == null || fullName.isBlank()) {
+            throw new ValidationException("Nome e cognome obbligatori");
+        }
+        boolean passwordChange = newPassword != null && !newPassword.isBlank();
+        if (passwordChange && newPassword.length() < 4) {
+            throw new ValidationException("La password deve avere almeno 4 caratteri");
+        }
+        if (userId.equals(actor.getId()) && role != Ruolo.ADMIN) {
+            throw new ValidationException("Non e' possibile cambiare il ruolo del proprio account");
+        }
+        boolean roleChanged = target.getRole() != role;
+        target.setFullName(fullName.trim());
+        target.setRole(role);
+        if (passwordChange) {
+            target.setPasswordHash(PasswordHasher.hash(newPassword));
+        }
+        users.update(target);
+        if (userId.equals(actor.getId())) {
+            actor.setFullName(target.getFullName());
+        } else if (roleChanged || passwordChange) {
+            sessions.invalidateUser(target.getId());
+        }
+        LOGGER.info("event=STAFF_UPDATED user={} role={} passwordChanged={} by={}",
+                target.getUsername(), role, passwordChange, actor.getUsername());
+        return target;
+    }
+
     /** Every staff account (ADMIN and GESTORE). */
     public List<Utenti> listStaff() {
         return users.findAll().stream()
