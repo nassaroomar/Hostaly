@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -392,6 +393,23 @@ public class BookingService {
         Prenotazione booking = requireBooking(bookingId);
         requireOwnerOrStaff(actor, booking);
         return serviceLines.findByBookingId(bookingId);
+    }
+
+    // ------------------------------------------------------------------
+    // Staff queries (reception screens, FR-21 .. FR-25)
+    // ------------------------------------------------------------------
+
+    /**
+     * Every booking, most recent stay first: reception staff only. The
+     * reception screens filter the list by state and by date.
+     */
+    public List<Prenotazione> findAll(Sessione session) {
+        access.requireRole(session, Ruolo.GESTORE, Ruolo.ADMIN);
+        List<Prenotazione> all = new ArrayList<>(bookings.findAll());
+        Comparator<Prenotazione> byCheckIn = Comparator.comparing(Prenotazione::getCheckIn,
+                Comparator.nullsLast(Comparator.reverseOrder()));
+        all.sort(byCheckIn.thenComparing(Comparator.comparingLong(Prenotazione::getId).reversed()));
+        return all;
     }
 
     // ------------------------------------------------------------------

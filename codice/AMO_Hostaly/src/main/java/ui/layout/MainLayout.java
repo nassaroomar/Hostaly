@@ -29,7 +29,11 @@ import ui.view.admin.AdminRoomsView;
 import ui.view.admin.AdminServicesView;
 import ui.view.admin.AdminStaffView;
 import ui.view.client.ClientHomeView;
+import ui.view.gestore.GestoreBookingsView;
+import ui.view.gestore.GestoreCheckInOutView;
 import ui.view.gestore.GestoreHomeView;
+import ui.view.gestore.GestoreInvoicesView;
+import ui.view.gestore.GestoreRoomsView;
 
 /**
  * Single application template (SRS UI-03): top navigation bar with the user
@@ -133,14 +137,23 @@ public class MainLayout extends AppLayout {
             navigation.addItem(new SideNavItem("Personale", AdminStaffView.class));
             navigation.addItem(new SideNavItem("Catalogo servizi", AdminServicesView.class));
             navigation.addItem(new SideNavItem("Report e statistiche", AdminReportsView.class));
+        } else if (role == Ruolo.GESTORE) {
+            navigation.addItem(new SideNavItem("Dashboard", GestoreHomeView.class));
+            navigation.addItem(new SideNavItem("Prenotazioni", GestoreBookingsView.class));
+            navigation.addItem(new SideNavItem("Check-in / Check-out", GestoreCheckInOutView.class));
+            navigation.addItem(new SideNavItem("Camere e housekeeping", GestoreRoomsView.class));
+            navigation.addItem(new SideNavItem("Fatture e incassi", GestoreInvoicesView.class));
         } else {
             navigation.addItem(new SideNavItem("Dashboard", homeView(role)));
         }
         drawer.add(navigation);
 
-        Span hint = new Span(role == Ruolo.ADMIN
+        String hintText = role == Ruolo.ADMIN
                 ? "Area amministrazione: camere, tariffe, personale, servizi e report."
-                : "Le altre sezioni dell'area saranno aggiunte nei prossimi incrementi.");
+                : role == Ruolo.GESTORE
+                        ? "Area reception: prenotazioni, check-in e check-out, camere e incassi."
+                        : "Le altre sezioni dell'area saranno aggiunte nei prossimi incrementi.";
+        Span hint = new Span(hintText);
         hint.getStyle()
                 .set("font-size", "var(--lumo-font-size-xs)")
                 .set("color", "var(--lumo-secondary-text-color)")
