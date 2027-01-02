@@ -950,9 +950,9 @@
 												"$ref": "AAAAAAGizDyCD42PsTs="
 											},
 											"font": "Arial;13;0",
-											"left": 572,
+											"left": 571,
 											"top": 152,
-											"width": 247.10791015625,
+											"width": 248.55517578125,
 											"height": 13,
 											"alpha": 1.5707963267948966,
 											"distance": 10,
@@ -960,7 +960,7 @@
 												"$ref": "AAAAAAGizDyCD42Q4to="
 											},
 											"edgePosition": 1,
-											"text": "2 : quoteRoom(roomld, checkln, checkOut)"
+											"text": "2 : quoteRoom(roomId, checkIn, checkOut)"
 										},
 										{
 											"_type": "EdgeLabelView",
@@ -1172,17 +1172,17 @@
 												"$ref": "AAAAAAGizD1oI429/ZI="
 											},
 											"font": "Arial;13;0",
-											"left": 964,
+											"left": 959,
 											"top": 272,
-											"width": 242.0361328125,
+											"width": 253.6015625,
 											"height": 13,
-											"alpha": 1.5707963267948966,
+											"alpha": 1.5707953267948966,
 											"distance": 10,
 											"hostEdge": {
 												"$ref": "AAAAAAGizD1oI42+mFA="
 											},
 											"edgePosition": 1,
-											"text": "4 : roomCharge(room; checkln, checkOut)"
+											"text": "4 : roomCharge(roomId, checkIn, checkOut)"
 										},
 										{
 											"_type": "EdgeLabelView",
@@ -1507,17 +1507,17 @@
 												"$ref": "AAAAAAGizEFX3Y4i298="
 											},
 											"font": "Arial;13;0",
-											"left": 231,
+											"left": 215,
 											"top": 423,
-											"width": 294.07421875,
+											"width": 296.96240234375,
 											"height": 13,
-											"alpha": -3.9555547684639296,
-											"distance": 24.758836806279895,
+											"alpha": -3.6539822474317196,
+											"distance": 36.71511950137164,
 											"hostEdge": {
 												"$ref": "AAAAAAGizEFX3Y4jg9M="
 											},
 											"edgePosition": 1,
-											"text": "7 : invtaRichiesta(roomld, checkIn, checkOut, hote)"
+											"text": "7 : inviaRichiesta(roomId, checkIn, checkOut, nota)"
 										},
 										{
 											"_type": "EdgeLabelView",
@@ -1618,9 +1618,9 @@
 												"$ref": "AAAAAAGizEH7To47w6E="
 											},
 											"font": "Arial;13;0",
-											"left": 506,
+											"left": 505,
 											"top": 504,
-											"width": 379.35498046875,
+											"width": 381.52587890625,
 											"height": 13,
 											"alpha": 1.5707963267948966,
 											"distance": 10,
@@ -1628,7 +1628,7 @@
 												"$ref": "AAAAAAGizEH7To48Aa8="
 											},
 											"edgePosition": 1,
-											"text": "8 : createClientRequest(guestld, roomld, checkln, checkOut, note)"
+											"text": "8 : createClientRequest(guestId, roomId, checkIn, checkOut, nota)"
 										},
 										{
 											"_type": "EdgeLabelView",
@@ -1729,17 +1729,17 @@
 												"$ref": "AAAAAAGizEJRco5RKzs="
 											},
 											"font": "Arial;13;0",
-											"left": 1039,
-											"top": 552,
-											"width": 277.4560546875,
+											"left": 1031,
+											"top": 551,
+											"width": 278.9033203125,
 											"height": 13,
-											"alpha": 1.5707963267948966,
-											"distance": 10,
+											"alpha": -4.101663687136736,
+											"distance": 12.206555615733702,
 											"hostEdge": {
 												"$ref": "AAAAAAGizEJRco5S+So="
 											},
 											"edgePosition": 1,
-											"text": "9 : findBlocking(roomld, checkln, checkOut, null)"
+											"text": "9 : findBlocking(roomId, checkIn, checkOut, null)"
 										},
 										{
 											"_type": "EdgeLabelView",
@@ -1951,9 +1951,9 @@
 												"$ref": "AAAAAAGizEN50Y5+DG0="
 											},
 											"font": "Arial;13;0",
-											"left": 603,
+											"left": 588,
 											"top": 692,
-											"width": 190.8740234375,
+											"width": 220.5048828125,
 											"height": 13,
 											"alpha": 1.5707963267948966,
 											"distance": 10,
@@ -1961,7 +1961,7 @@
 												"$ref": "AAAAAAGizEN50Y5/WaQ="
 											},
 											"edgePosition": 1,
-											"text": "11 : Booking [status = PENDING]"
+											"text": "11 : Prenotazione [status = PENDING]"
 										},
 										{
 											"_type": "EdgeLabelView",
@@ -2075,7 +2075,7 @@
 							"target": {
 								"$ref": "AAAAAAGizDgkQozUnv8="
 							},
-							"arguments": "roomld, checkln, checkOut"
+							"arguments": "roomId, checkIn, checkOut"
 						},
 						{
 							"_type": "UMLMessage",
@@ -2105,7 +2105,7 @@
 							"target": {
 								"$ref": "AAAAAAGizDnGz40UJhE="
 							},
-							"arguments": "room; checkln, checkOut"
+							"arguments": "roomId, checkIn, checkOut"
 						},
 						{
 							"_type": "UMLMessage",
@@ -2143,14 +2143,14 @@
 							"_parent": {
 								"$ref": "AAAAAAGizDMn8owdZOA="
 							},
-							"name": "invtaRichiesta",
+							"name": "inviaRichiesta",
 							"source": {
 								"$ref": "AAAAAAGizDapu4yDtgY="
 							},
 							"target": {
 								"$ref": "AAAAAAGizDfguIy064c="
 							},
-							"arguments": "roomld, checkIn, checkOut, hote"
+							"arguments": "roomId, checkIn, checkOut, nota"
 						},
 						{
 							"_type": "UMLMessage",
@@ -2165,7 +2165,7 @@
 							"target": {
 								"$ref": "AAAAAAGizDgkQozUnv8="
 							},
-							"arguments": "guestld, roomld, checkln, checkOut, note"
+							"arguments": "guestId, roomId, checkIn, checkOut, nota"
 						},
 						{
 							"_type": "UMLMessage",
@@ -2180,7 +2180,7 @@
 							"target": {
 								"$ref": "AAAAAAGizDqWEI1A7xo="
 							},
-							"arguments": "roomld, checkln, checkOut, null"
+							"arguments": "roomId, checkIn, checkOut, null"
 						},
 						{
 							"_type": "UMLMessage",
@@ -2210,7 +2210,7 @@
 								"$ref": "AAAAAAGizDfguIy064c="
 							},
 							"messageSort": "reply",
-							"assignmentTarget": "Booking [status"
+							"assignmentTarget": "Prenotazione [status"
 						}
 					],
 					"participants": [
@@ -2305,7 +2305,8 @@
 					"_parent": {
 						"$ref": "AAAAAAGizDMn8Ywc4A4="
 					},
-					"name": "Role2"
+					"name": "Role2",
+					"type": ""
 				},
 				{
 					"_type": "UMLAttribute",
@@ -2313,7 +2314,8 @@
 					"_parent": {
 						"$ref": "AAAAAAGizDMn8Ywc4A4="
 					},
-					"name": "Role3"
+					"name": "Role3",
+					"type": ""
 				},
 				{
 					"_type": "UMLAttribute",
@@ -2321,7 +2323,8 @@
 					"_parent": {
 						"$ref": "AAAAAAGizDMn8Ywc4A4="
 					},
-					"name": "Role4"
+					"name": "Role4",
+					"type": ""
 				},
 				{
 					"_type": "UMLAttribute",
@@ -2329,7 +2332,8 @@
 					"_parent": {
 						"$ref": "AAAAAAGizDMn8Ywc4A4="
 					},
-					"name": "Role5"
+					"name": "Role5",
+					"type": ""
 				},
 				{
 					"_type": "UMLAttribute",
@@ -2337,7 +2341,8 @@
 					"_parent": {
 						"$ref": "AAAAAAGizDMn8Ywc4A4="
 					},
-					"name": "Role6"
+					"name": "Role6",
+					"type": ""
 				}
 			]
 		}
